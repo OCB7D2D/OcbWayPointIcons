@@ -27,6 +27,7 @@ Only clone or download the repo if you know what you do!
 - Restore waypoint colors reliably after loading and after sharing waypoints
 - Apply the game's text filter to saved waypoint names on map markers too
 - Show the filtered waypoint name when you preview a shared waypoint invite
+- Stop delayed text filtering from relabeling reused waypoint list entries
 
 ### Version 0.5.1
 

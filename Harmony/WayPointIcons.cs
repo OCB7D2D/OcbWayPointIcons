@@ -1,4 +1,5 @@
 ﻿using HarmonyLib;
+using System;
 using System.Reflection;
 using UnityEngine;
 
@@ -155,6 +156,9 @@ public class WayPointIcons : IModApi
         }, true, false, GeneratedTextManager.TextFilteringMode.FilterWithSafeString);
     }
 
+    [ThreadStatic]
+    private static XUiController refreshingWaypointList;
+
     //*************************************************************************
     // Below are the hooks to colorize way-points (incubating feature)
     //*************************************************************************
@@ -185,10 +189,64 @@ public class WayPointIcons : IModApi
     [HarmonyPatch("UpdateWaypointsList")]
     public class XUiC_MapWaypointList_UpdateWaypointsList
     {
-        static void Prefix(Waypoint _selectThisWaypoint)
+        static void Prefix(XUiC_MapWaypointList __instance, Waypoint _selectThisWaypoint, out XUiController __state)
         {
-            if (_selectThisWaypoint == null) return;
-            ColorizeWaypoint(_selectThisWaypoint);
+            __state = refreshingWaypointList;
+            refreshingWaypointList = __instance;
+            if (_selectThisWaypoint != null) ColorizeWaypoint(_selectThisWaypoint);
+        }
+
+        static void Finalizer(XUiController __state) => refreshingWaypointList = __state;
+    }
+
+    [HarmonyPatch(typeof(XUiC_MapInvitesList))]
+    [HarmonyPatch("UpdateInvitesList")]
+    public class XUiC_MapInvitesList_UpdateInvitesList
+    {
+        static void Prefix(XUiC_MapInvitesList __instance, out XUiController __state)
+        {
+            __state = refreshingWaypointList;
+            refreshingWaypointList = __instance;
+        }
+
+        static void Finalizer(XUiController __state) => refreshingWaypointList = __state;
+    }
+
+    [HarmonyPatch(typeof(GeneratedTextManager), "GetDisplayText", new[] {
+        typeof(AuthoredText), typeof(Action<string>), typeof(bool), typeof(bool),
+        typeof(GeneratedTextManager.TextFilteringMode), typeof(GeneratedTextManager.BbCodeSupportMode) })]
+    public class GeneratedTextManager_GetDisplayText
+    {
+        static void Prefix(AuthoredText _authoredText, ref Action<string> _textReadyCallback)
+        {
+            if (refreshingWaypointList == null || _textReadyCallback == null) return;
+            foreach (var child in refreshingWaypointList.Children)
+            {
+                if (child is XUiC_MapWaypointListEntry entry && ReferenceEquals(entry.Waypoint?.name, _authoredText))
+                {
+                    var waypoint = entry.Waypoint;
+                    var callback = _textReadyCallback;
+                    var text = _authoredText.Text;
+                    _textReadyCallback = filtered =>
+                    {
+                        if (ReferenceEquals(entry.Waypoint, waypoint) && ReferenceEquals(waypoint.name, _authoredText) && waypoint.name.Text == text)
+                            callback(filtered);
+                    };
+                    return;
+                }
+                if (child is XUiC_MapInvitesListEntry invite && ReferenceEquals(invite.Waypoint?.name, _authoredText))
+                {
+                    var waypoint = invite.Waypoint;
+                    var callback = _textReadyCallback;
+                    var text = _authoredText.Text;
+                    _textReadyCallback = filtered =>
+                    {
+                        if (ReferenceEquals(invite.Waypoint, waypoint) && ReferenceEquals(waypoint.name, _authoredText) && waypoint.name.Text == text)
+                            callback(filtered);
+                    };
+                    return;
+                }
+            }
         }
     }
 
