@@ -1,4 +1,4 @@
-# OCB Way-Point Icons - 7 Days to Die (V2.3) Addon
+# OCB Way-Point Icons - 7 Days to Die (V3.4) Addon
 
 Custom icons for map waypoints (extendable via xml). Multiplayer recipients
 need the mod to display its custom icons and waypoint colors. Waypoints at the
@@ -22,7 +22,7 @@ Only clone or download the repo if you know what you do!
 
 ## Changelog
 
-### Unreleased
+### Version 0.6.0
 
 - Update for 7 Days to Die V3.4, which changes the game code this mod relies on
 - Keep the custom icon picker from changing other popup lists on the map
