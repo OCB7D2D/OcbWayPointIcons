@@ -427,7 +427,7 @@ public class WayPointIcons : IModApi
     [HarmonyPatch("OnWaypointCreated")]
     public class XUiC_MapArea_OnWaypointCreated
     {
-        static void Prefix(XUiC_MapArea __instance, ref string _name)
+        static bool Prefix(XUiC_MapArea __instance, ref string _name)
         {
             if (__instance.Parent.GetChildById("navIconColor") is XUiC_ColorPicker picker)
             {
@@ -437,6 +437,16 @@ public class WayPointIcons : IModApi
                     (byte)(picker.SelectedColor.b * 255),
                     _name);
             }
+            var waypoint = new Waypoint
+            {
+                pos = World.worldToBlockPos(__instance.screenPosToWorldPos(__instance.nextMarkerMousePosition, true)),
+                icon = __instance.currentWaypointIconChosen
+            };
+            waypoint.name.Update(_name, null);
+            if (!__instance.xui.playerUI.entityPlayer.Waypoints.ContainsWaypoint(waypoint)) return true;
+            Log.Warning("[OcbWayPointIcons] Cannot create waypoint: an equivalent waypoint already exists");
+            Audio.Manager.PlayInsidePlayerHead("ui_denied");
+            return false;
         }
     }
 

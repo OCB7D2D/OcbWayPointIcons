@@ -35,6 +35,7 @@ Only clone or download the repo if you know what you do!
 - Keep the right waypoint selected when the waypoint list gets refreshed
 - Refuse to accept an invite for a waypoint that you already have on the map
 - Fix the waypoint search keeping some entries that do not match the search
+- Prevent creating a second identical waypoint at the very same map position
 
 ### Version 0.5.1
 
