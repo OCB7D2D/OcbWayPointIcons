@@ -243,7 +243,14 @@ public class WayPointIcons : IModApi
         {
             __state = refreshingWaypointList;
             refreshingWaypointList = __instance;
+            __instance.SelectedWaypoint = null;
+            __instance.SelectedWaypointEntry = null;
             if (_selectThisWaypoint != null) ColorizeWaypoint(_selectThisWaypoint);
+        }
+
+        static void Postfix(XUiC_MapWaypointList __instance)
+        {
+            __instance.SelectedWaypoint = __instance.SelectedWaypointEntry?.Waypoint;
         }
 
         static void Finalizer(XUiController __state) => refreshingWaypointList = __state;
@@ -261,6 +268,21 @@ public class WayPointIcons : IModApi
             }
             foreach (var instruction in matches) instruction.operand = search;
             return code;
+        }
+    }
+
+    [HarmonyPatch(typeof(XUiC_MapWaypointList))]
+    public class XUiC_MapWaypointList_SelectWaypoint
+    {
+        static IEnumerable<MethodBase> TargetMethods()
+        {
+            yield return AccessTools.Method(typeof(XUiC_MapWaypointList), "SelectWaypoint", new[] { typeof(Waypoint) });
+            yield return AccessTools.Method(typeof(XUiC_MapWaypointList), "SelectWaypoint", new[] { typeof(NavObject) });
+        }
+
+        static void Postfix(XUiC_MapWaypointList __instance)
+        {
+            __instance.SelectedWaypoint = __instance.SelectedWaypointEntry?.Waypoint;
         }
     }
 
