@@ -33,6 +33,7 @@ Only clone or download the repo if you know what you do!
 - Clear the selected invite whenever the waypoint invite list is refreshed
 - Open the waypoint popups to the left side when close to the screen edge
 - Keep the right waypoint selected when the waypoint list gets refreshed
+- Refuse to accept an invite for a waypoint that you already have on the map
 
 ### Version 0.5.1
 

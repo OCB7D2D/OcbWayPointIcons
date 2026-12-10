@@ -472,6 +472,12 @@ public class WayPointIcons : IModApi
             var waypoint = __instance.SelectedInvite;
             if (waypoint == null) return false;
             var player = __instance.xui.playerUI.entityPlayer;
+            if (player.Waypoints.ContainsWaypoint(waypoint))
+            {
+                Log.Warning("[OcbWayPointIcons] Cannot accept waypoint invite: an equivalent waypoint already exists");
+                Audio.Manager.PlayInsidePlayerHead("ui_denied");
+                return false;
+            }
             player.WaypointInvites.Remove(waypoint);
             player.Waypoints.Collection.Add(waypoint);
             __instance.SelectedInviteEntry.Selected = false;
