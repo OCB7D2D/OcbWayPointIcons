@@ -267,18 +267,16 @@ public class WayPointIcons : IModApi
         }
     }
 
-    // Make sure to default to vanilla color (white)
-    [HarmonyPatch(typeof(XUiC_MapArea))]
+    [HarmonyPatch(typeof(XUiC_ColorPicker))]
     [HarmonyPatch("Init")]
-    public class XUiC_MapArea_OnOpen
+    public class XUiC_ColorPicker_Init
     {
-        static void Prefix(XUiC_MapArea __instance)
+        static void Postfix(XUiC_ColorPicker __instance)
         {
-            if (__instance.Parent.GetChildById("navIconColor") is XUiC_ColorPicker picker)
-            {
-                picker.SelectedColor = Color.white;
-            }
+            if (string.Equals(__instance.ViewComponent?.ID, "navIconColor", System.StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(__instance.GetParentWindow()?.ID, "mapAreaEnterWaypointName", System.StringComparison.OrdinalIgnoreCase))
+                __instance.SelectedColor = Color.white;
         }
     }
 
-    }
+}
