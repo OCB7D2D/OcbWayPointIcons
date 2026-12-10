@@ -263,6 +263,10 @@ public class WayPointIcons : IModApi
         {
             __state = refreshingWaypointList;
             refreshingWaypointList = __instance;
+            if (__instance.SelectedInviteEntry != null)
+                __instance.SelectedInviteEntry.Selected = false;
+            __instance.SelectedInvite = null;
+            __instance.SelectedInviteEntry = null;
         }
 
         static void Finalizer(XUiController __state) => refreshingWaypointList = __state;

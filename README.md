@@ -30,6 +30,7 @@ Only clone or download the repo if you know what you do!
 - Stop delayed text filtering from relabeling reused waypoint list entries
 - Ignore the hidden color code when searching the waypoint list by its name
 - Keep the waypoint popups and the color picker inside the visible screen
+- Clear the selected invite whenever the waypoint invite list is refreshed
 
 ### Version 0.5.1
 
