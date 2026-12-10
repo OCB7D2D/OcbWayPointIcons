@@ -1,5 +1,7 @@
 ﻿using HarmonyLib;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using UnityEngine;
 
@@ -129,6 +131,12 @@ public class WayPointIcons : IModApi
         return true;
     }
 
+    private static bool WaypointNameContains(string text, string search)
+    {
+        int offset = TryParseColor(text, 0, out _) ? 8 : 0;
+        return text.IndexOf(search, offset, StringComparison.OrdinalIgnoreCase) >= 0;
+    }
+
     private static string UnescapeWaypointColor(string text)
     {
         const string escape = "[/c]";
@@ -197,6 +205,21 @@ public class WayPointIcons : IModApi
         }
 
         static void Finalizer(XUiController __state) => refreshingWaypointList = __state;
+
+        static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+        {
+            var code = instructions.ToList();
+            var contains = AccessTools.Method(typeof(Extensions), "ContainsCaseInsensitive", new[] { typeof(string), typeof(string) });
+            var search = AccessTools.Method(typeof(WayPointIcons), nameof(WaypointNameContains));
+            var matches = code.Where(instruction => instruction.Calls(contains)).ToList();
+            if (matches.Count != 2)
+            {
+                Log.Warning("[OcbWayPointIcons] Waypoint name search could not be updated: expected two search calls, found " + matches.Count);
+                return code;
+            }
+            foreach (var instruction in matches) instruction.operand = search;
+            return code;
+        }
     }
 
     [HarmonyPatch(typeof(XUiC_MapInvitesList))]
