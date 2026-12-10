@@ -254,7 +254,7 @@ public class WayPointIcons : IModApi
             ColorizeWaypoint(waypoint);
             GeneratedTextManager.GetDisplayText(waypoint.name, filtered =>
             {
-                if (player.Waypoints.ContainsWaypoint(waypoint) && waypoint.navObject == nav)
+                if (waypoint.navObject == nav && player.Waypoints.Collection.list.Exists(w => ReferenceEquals(w, waypoint)))
                     nav.name = filtered;
             }, true, false, GeneratedTextManager.TextFilteringMode.FilterWithSafeString);
             var window = __instance.xui.GetWindow("mapTracking");
