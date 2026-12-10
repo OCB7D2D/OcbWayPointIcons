@@ -1,6 +1,8 @@
 # OCB Way-Point Icons - 7 Days to Die (V2.3) Addon
 
-Custom icons for map waypoints (extendable via xml).
+Custom icons for map waypoints (extendable via xml). Multiplayer recipients
+need the mod to display its custom icons and waypoint colors. Waypoints at the
+same position have independent markers, though their map icons may overlap.
 
 ![In-Game Add Way-Point](Screens/in-game-add-waypoint.jpg)
 
@@ -36,6 +38,7 @@ Only clone or download the repo if you know what you do!
 - Refuse to accept an invite for a waypoint that you already have on the map
 - Fix the waypoint search keeping some entries that do not match the search
 - Prevent creating a second identical waypoint at the very same map position
+- Give waypoints that share the same position their own separate map markers
 
 ### Version 0.5.1
 
