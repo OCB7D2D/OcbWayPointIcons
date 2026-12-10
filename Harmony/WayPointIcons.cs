@@ -117,22 +117,31 @@ public class WayPointIcons : IModApi
         return true;
     }
 
-    // Colorize way-point icon same as text is colored
+    private static bool TryParseColor(string text, int offset, out Color32 color)
+    {
+        color = default(Color32);
+        if (text == null || text.Length < offset + 8 || text[offset] != '[' || text[offset + 7] != ']') return false;
+        if (!ParseHexByte(text[offset + 1], text[offset + 2], out byte r) ||
+            !ParseHexByte(text[offset + 3], text[offset + 4], out byte g) ||
+            !ParseHexByte(text[offset + 5], text[offset + 6], out byte b)) return false;
+        color = new Color32(r, g, b, 255);
+        return true;
+    }
+
+    private static string UnescapeWaypointColor(string text)
+    {
+        const string escape = "[/c]";
+        if (text == null || text.Length < 12 || text[0] != '[' ||
+            string.CompareOrdinal(text, 1, escape, 0, escape.Length) != 0) return text;
+        string unescaped = text.Remove(1, escape.Length);
+        return TryParseColor(unescaped, 0, out _) ? unescaped : text;
+    }
+
     private static void ColorizeWaypoint(Waypoint wp)
     {
-        if (wp?.navObject?.name == null) return;
-        // Get the display name to extract color
-        string name = wp.navObject.name;
-        name = name.Replace("[/c]", "");
-        // Check if text has enough room to contain color and check it
-        if (name.Length < 8 || name[0] != '[' || name[7] != ']') return;
-        // Do nothing if color is already overridden
-        if (wp.navObject.UseOverrideColor) return;
-        // There is certainly a good utility function to do all this ;)
-        if (!ParseHexByte(name[1], name[2], out byte r)) return;
-        if (!ParseHexByte(name[3], name[4], out byte g)) return;
-        if (!ParseHexByte(name[5], name[6], out byte b)) return;
-        wp.navObject.OverrideColor = new Color32(r, g, b, 255);
+        if (wp?.navObject == null || wp.navObject.UseOverrideColor ||
+            !TryParseColor(wp.name?.Text, 0, out var color)) return;
+        wp.navObject.OverrideColor = color;
         wp.navObject.UseOverrideColor = true;
     }
 
@@ -150,7 +159,8 @@ public class WayPointIcons : IModApi
 
         static void Postfix(EntityPlayer _player)
         {
-            foreach (var wp in _player.Waypoints?.Collection?.list)
+            if (!(_player is EntityPlayerLocal) || _player.Waypoints?.Collection?.list == null) return;
+            foreach (var wp in _player.Waypoints.Collection.list)
                 ColorizeWaypoint(wp);
         }
     }
@@ -186,16 +196,74 @@ public class WayPointIcons : IModApi
         }
     }
 
-    // Make sure to default to vanilla color (white)
     [HarmonyPatch(typeof(NavObject))]
     [HarmonyPatch("DisplayName")]
     [HarmonyPatch(MethodType.Getter)]
     public class NavObject_DisplayName_Get
     {
-        static void Postfix(ref string __result)
+        static void Postfix(NavObject __instance, ref string __result)
         {
-            if (__result == null) return;
-            __result = __result.Replace("[/c]", "");
+            string type = __instance.NavObjectClass?.NavObjectClassName;
+            if (type == "waypoint" || type == "waypoint_invite")
+                __result = UnescapeWaypointColor(__result);
+        }
+    }
+
+    [HarmonyPatch(typeof(XUiV_Label))]
+    [HarmonyPatch("Text")]
+    [HarmonyPatch(MethodType.Setter)]
+    public class XUiV_Label_Text_Set
+    {
+        static void Prefix(XUiV_Label __instance, ref string value)
+        {
+            if (value == null || !value.StartsWith("[[/c]", System.StringComparison.Ordinal)) return;
+            var parent = __instance.Controller?.Parent;
+            if ((parent is XUiC_MapWaypointListEntry waypoint && waypoint.Name == __instance) ||
+                (parent is XUiC_MapInvitesListEntry invite && invite.Name == __instance))
+                value = UnescapeWaypointColor(value);
+        }
+    }
+
+    [HarmonyPatch(typeof(XUiC_MapInvitesListEntry))]
+    [HarmonyPatch("Selected")]
+    [HarmonyPatch(MethodType.Setter)]
+    public class XUiC_MapInvitesListEntry_Selected_Set
+    {
+        static void Postfix(XUiC_MapInvitesListEntry __instance, bool value)
+        {
+            if (value) ColorizeWaypoint(__instance.Waypoint);
+        }
+    }
+
+    [HarmonyPatch(typeof(XUiC_MapInvitesList))]
+    [HarmonyPatch("onInviteAddToWaypoints")]
+    public class XUiC_MapInvitesList_AddWaypoint
+    {
+        static bool Prefix(XUiC_MapInvitesList __instance)
+        {
+            var waypoint = __instance.SelectedInvite;
+            if (waypoint == null) return false;
+            var player = __instance.xui.playerUI.entityPlayer;
+            player.WaypointInvites.Remove(waypoint);
+            player.Waypoints.Collection.Add(waypoint);
+            __instance.SelectedInviteEntry.Selected = false;
+            var nav = NavObjectManager.Instance.RegisterNavObject("waypoint", waypoint.pos.ToVector3(), waypoint.icon);
+            waypoint.navObject = nav;
+            nav.IsActive = false;
+            nav.usingLocalizationId = waypoint.bUsingLocalizationId;
+            ColorizeWaypoint(waypoint);
+            GeneratedTextManager.GetDisplayText(waypoint.name, filtered =>
+            {
+                if (player.Waypoints.ContainsWaypoint(waypoint) && waypoint.navObject == nav)
+                    nav.name = filtered;
+            }, true, false, GeneratedTextManager.TextFilteringMode.FilterWithSafeString);
+            var window = __instance.xui.GetWindow("mapTracking");
+            if (window != null && window.IsVisible)
+                ((XUiC_MapWaypointList)window.Controller.GetChildById("waypointList")).UpdateWaypointsList();
+            __instance.SelectedInvite = null;
+            __instance.SelectedInviteEntry = null;
+            __instance.UpdateInvitesList();
+            return false;
         }
     }
 
@@ -213,23 +281,4 @@ public class WayPointIcons : IModApi
         }
     }
 
-    // Cleanup added escape sequence for waypoint
-    // TFP is probably going to fix this (hopefully)
-    [HarmonyPatch(typeof(XUiC_MapWaypointList))]
-    [HarmonyPatch(nameof(XUiC_MapWaypointList.UpdateWaypointsList))]
-    public class XUiC_MapWaypointList_Update
-    {
-        static void Postfix(XUiC_MapWaypointList __instance)
-        {
-            foreach (var node in __instance.children)
-            {
-                if (node is XUiC_MapWaypointListEntry entry)
-                {
-                    entry.Name.Text = entry.Name.Text.Replace("[/c]", "");
-                    // ColorizeWaypoint(entry.Waypoint);
-                }
-            }
-        }
     }
-
-}
