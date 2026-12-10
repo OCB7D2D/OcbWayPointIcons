@@ -323,6 +323,31 @@ public class WayPointIcons : IModApi
                 return code;
             }
             foreach (var instruction in matches) instruction.operand = search;
+
+            var removeAt = AccessTools.Method(typeof(List<Waypoint>), "RemoveAt");
+            var clamps = new List<CodeInstruction>();
+            for (int i = 0; i + 9 < code.Count; i++)
+            {
+                // Accept short and long opcode forms, Harmony may use either
+                if (code[i].Calls(removeAt) && code[i + 1].IsLdloc() &&
+                    code[i + 2].LoadsConstant(1) && code[i + 3].opcode == OpCodes.Sub &&
+                    code[i + 4].IsStloc() && code[i + 5].IsLdloc() &&
+                    code[i + 6].LoadsConstant(0) &&
+                    (code[i + 7].opcode == OpCodes.Bge || code[i + 7].opcode == OpCodes.Bge_S) &&
+                    code[i + 8].LoadsConstant(0) && code[i + 9].IsStloc() &&
+                    Equals(code[i + 1].operand, code[i + 4].operand) &&
+                    Equals(code[i + 1].operand, code[i + 5].operand) &&
+                    Equals(code[i + 1].operand, code[i + 9].operand))
+                    clamps.Add(code[i + 6]);
+            }
+            // The loop increment must return to index zero after removing its first entry.
+            if (clamps.Count == 1)
+            {
+                clamps[0].opcode = OpCodes.Ldc_I4_M1;
+                clamps[0].operand = null;
+            }
+            else
+                Log.Warning("[OcbWayPointIcons] Waypoint search pagination could not be updated: found " + clamps.Count + " index clamps");
             return code;
         }
     }
