@@ -245,7 +245,16 @@ public class WayPointIcons : IModApi
     {
         static void Postfix(XUiC_MapInvitesListEntry __instance, bool value)
         {
-            if (value) ColorizeWaypoint(__instance.Waypoint);
+            if (!value) return;
+            var waypoint = __instance.Waypoint;
+            ColorizeWaypoint(waypoint);
+            if (waypoint?.navObject == null || waypoint.bIsAutoWaypoint || waypoint.bUsingLocalizationId) return;
+            var nav = waypoint.navObject;
+            GeneratedTextManager.GetDisplayText(waypoint.name, filtered =>
+            {
+                if (__instance.Selected && ReferenceEquals(__instance.Waypoint, waypoint) && waypoint.navObject == nav)
+                    nav.name = filtered;
+            }, true, false, GeneratedTextManager.TextFilteringMode.FilterWithSafeString);
         }
     }
 
