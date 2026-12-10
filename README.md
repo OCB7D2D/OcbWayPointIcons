@@ -25,6 +25,7 @@ Only clone or download the repo if you know what you do!
 - Update for 7 Days to Die V3.4, which changes the game code this mod relies on
 - Keep the custom icon picker from changing other popup lists on the map
 - Restore waypoint colors reliably after loading and after sharing waypoints
+- Apply the game's text filter to saved waypoint names on map markers too
 
 ### Version 0.5.1
 

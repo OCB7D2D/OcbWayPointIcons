@@ -145,6 +145,16 @@ public class WayPointIcons : IModApi
         wp.navObject.UseOverrideColor = true;
     }
 
+    private static void FilterWaypointName(EntityPlayer player, Waypoint waypoint)
+    {
+        var nav = waypoint.navObject;
+        GeneratedTextManager.GetDisplayText(waypoint.name, filtered =>
+        {
+            if (waypoint.navObject == nav && player.Waypoints.Collection.list.Exists(w => ReferenceEquals(w, waypoint)))
+                nav.name = filtered;
+        }, true, false, GeneratedTextManager.TextFilteringMode.FilterWithSafeString);
+    }
+
     //*************************************************************************
     // Below are the hooks to colorize way-points (incubating feature)
     //*************************************************************************
@@ -161,7 +171,11 @@ public class WayPointIcons : IModApi
         {
             if (!(_player is EntityPlayerLocal) || _player.Waypoints?.Collection?.list == null) return;
             foreach (var wp in _player.Waypoints.Collection.list)
+            {
                 ColorizeWaypoint(wp);
+                if (wp.navObject != null && !wp.bIsAutoWaypoint && !wp.bUsingLocalizationId)
+                    FilterWaypointName(_player, wp);
+            }
         }
     }
 
@@ -252,11 +266,7 @@ public class WayPointIcons : IModApi
             nav.IsActive = false;
             nav.usingLocalizationId = waypoint.bUsingLocalizationId;
             ColorizeWaypoint(waypoint);
-            GeneratedTextManager.GetDisplayText(waypoint.name, filtered =>
-            {
-                if (waypoint.navObject == nav && player.Waypoints.Collection.list.Exists(w => ReferenceEquals(w, waypoint)))
-                    nav.name = filtered;
-            }, true, false, GeneratedTextManager.TextFilteringMode.FilterWithSafeString);
+            FilterWaypointName(player, waypoint);
             var window = __instance.xui.GetWindow("mapTracking");
             if (window != null && window.IsVisible)
                 ((XUiC_MapWaypointList)window.Controller.GetChildById("waypointList")).UpdateWaypointsList();
