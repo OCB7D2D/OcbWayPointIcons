@@ -95,7 +95,11 @@ public class WayPointIcons : IModApi
         static void Postfix(XUiC_MapPopupList __instance)
         {
             var window = __instance.xui.GetWindow("mapAreaChooseWaypoint");
-            window.Position = ClampPopup(window.Position, __instance.xui.GetXUiScreenSize(), 0, window.Size.x, 0, window.Size.y);
+            var screen = __instance.xui.GetXUiScreenSize();
+            var position = window.Position;
+            if (position.x + window.Size.x > screen.x - screen.x / 2)
+                position.x = __instance.xui.GetWindow("mapAreaSetWaypoint").Position.x - window.Size.x;
+            window.Position = ClampPopup(position, screen, 0, window.Size.x, 0, window.Size.y);
         }
     }
 
@@ -109,9 +113,14 @@ public class WayPointIcons : IModApi
             int y = __instance.index % XUiC_CustomWayPointIcons.Rows;
             int x = __instance.index / XUiC_CustomWayPointIcons.Rows + 1;
             var window = __instance.xui.GetWindow("mapAreaEnterWaypointName");
-            var position = new Vector2i(x * 43, y * -43) + __instance.xui.GetWindow("mapAreaChooseWaypoint").Position;
+            var chooser = __instance.xui.GetWindow("mapAreaChooseWaypoint");
+            var screen = __instance.xui.GetXUiScreenSize();
+            var position = new Vector2i(x * 43, y * -43) + chooser.Position;
+            int leftPosition = chooser.Position.x + (x - 1) * 43 - 217;
+            if (position.x + 217 > screen.x - screen.x / 2 && leftPosition - 47 >= -screen.x / 2)
+                position.x = leftPosition;
             // Include the color picker and its pointer, which extend beyond the name window.
-            window.Position = ClampPopup(position, __instance.xui.GetXUiScreenSize(), 47, 217, 11, 265);
+            window.Position = ClampPopup(position, screen, 47, 217, 11, 265);
         }
     }
 

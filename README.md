@@ -31,6 +31,7 @@ Only clone or download the repo if you know what you do!
 - Ignore the hidden color code when searching the waypoint list by its name
 - Keep the waypoint popups and the color picker inside the visible screen
 - Clear the selected invite whenever the waypoint invite list is refreshed
+- Open the waypoint popups to the left side when close to the screen edge
 
 ### Version 0.5.1
 
