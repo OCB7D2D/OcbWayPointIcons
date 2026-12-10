@@ -29,6 +29,7 @@ Only clone or download the repo if you know what you do!
 - Show the filtered waypoint name when you preview a shared waypoint invite
 - Stop delayed text filtering from relabeling reused waypoint list entries
 - Ignore the hidden color code when searching the waypoint list by its name
+- Keep the waypoint popups and the color picker inside the visible screen
 
 ### Version 0.5.1
 

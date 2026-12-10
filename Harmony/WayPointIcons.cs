@@ -67,6 +67,38 @@ public class WayPointIcons : IModApi
         }
     }
 
+    private static Vector2i ClampPopup(Vector2i position, Vector2i screen, int left, int right, int top, int bottom)
+    {
+        int minX = -screen.x / 2 + left;
+        int maxX = screen.x - screen.x / 2 - right;
+        int minY = -screen.y / 2 + bottom;
+        int maxY = screen.y - screen.y / 2 - top;
+        return new Vector2i(Math.Max(minX, Math.Min(position.x, maxX)),
+            Math.Min(maxY, Math.Max(position.y, minY)));
+    }
+
+    [HarmonyPatch(typeof(XUiC_MapArea))]
+    [HarmonyPatch("OpenWaypointPopup")]
+    public class XUiC_MapArea_OpenWaypointPopup
+    {
+        static void Postfix(XUiC_MapArea __instance)
+        {
+            var window = __instance.xui.GetWindow("mapAreaSetWaypoint");
+            window.Position = ClampPopup(window.Position, __instance.xui.GetXUiScreenSize(), 0, window.Size.x, 0, window.Size.y);
+        }
+    }
+
+    [HarmonyPatch(typeof(XUiC_MapPopupList))]
+    [HarmonyPatch("onPressEntry2")]
+    public class XUiC_MapPopupList_onPressEntry2
+    {
+        static void Postfix(XUiC_MapPopupList __instance)
+        {
+            var window = __instance.xui.GetWindow("mapAreaChooseWaypoint");
+            window.Position = ClampPopup(window.Position, __instance.xui.GetXUiScreenSize(), 0, window.Size.x, 0, window.Size.y);
+        }
+    }
+
     [HarmonyPatch(typeof(XUiC_MapSubPopupEntry))]
     [HarmonyPatch(nameof(XUiC_MapSubPopupEntry.onPressed))]
     public class XUiC_MapSubPopupEntry_onPressed
@@ -76,9 +108,10 @@ public class WayPointIcons : IModApi
             if (__instance.GetParentByType<XUiC_CustomWayPointIcons>() == null) return;
             int y = __instance.index % XUiC_CustomWayPointIcons.Rows;
             int x = __instance.index / XUiC_CustomWayPointIcons.Rows + 1;
-            __instance.xui.GetWindow("mapAreaEnterWaypointName")
-                .Position = new Vector2i(x * 43, y * -43) +
-                __instance.xui.GetWindow("mapAreaChooseWaypoint").Position;
+            var window = __instance.xui.GetWindow("mapAreaEnterWaypointName");
+            var position = new Vector2i(x * 43, y * -43) + __instance.xui.GetWindow("mapAreaChooseWaypoint").Position;
+            // Include the color picker and its pointer, which extend beyond the name window.
+            window.Position = ClampPopup(position, __instance.xui.GetXUiScreenSize(), 47, 217, 11, 265);
         }
     }
 
