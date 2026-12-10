@@ -17,26 +17,50 @@ public class WayPointIcons : IModApi
     [HarmonyPatch(nameof(XUiC_MapSubPopupList.Init))]
     public class XUiC_MapSubPopupList_Init
     {
-        static void Postfix(XUiC_MapSubPopupList __instance)
+        static void Prefix(XUiC_MapSubPopupList __instance, out string[] __state)
         {
+            __state = null;
+            if (__instance.GetParentByType<XUiC_CustomWayPointIcons>() == null) return;
             var entries = __instance.GetChildrenByType<XUiC_MapSubPopupEntry>();
-            for (int i = 0; i < entries.Length; i += 1)
+            __state = new string[entries.Length];
+            for (int i = 0; i < entries.Length; i++)
             {
                 foreach (var child in entries[i].Parent.Children)
                 {
-                    if (!child.ViewComponent.ID.EqualsCaseInsensitive("icon")) continue;
-                    entries[i].spriteName = ((XUiV_Sprite)child.ViewComponent).SpriteName;
+                    if (child.ViewComponent is XUiV_Sprite sprite && sprite.ID.EqualsCaseInsensitive("icon"))
+                    {
+                        __state[i] = sprite.SpriteName;
+                        break;
+                    }
                 }
+            }
+        }
+
+        static void Postfix(XUiC_MapSubPopupList __instance, string[] __state)
+        {
+            if (__state == null) return;
+            var entries = __instance.GetChildrenByType<XUiC_MapSubPopupEntry>();
+            for (int i = 0; i < entries.Length; i++)
+            {
+                if (i < __state.Length && __state[i] != null) entries[i].SetSpriteName(__state[i]);
                 entries[i].SetIndex(i);
             }
             XUiC_CustomWayPointIcons.SetIconCount(entries.Length);
-            int cols = XUiC_CustomWayPointIcons.Cols;
-            int rows = XUiC_CustomWayPointIcons.Rows;
             if (__instance.ViewComponent is XUiV_Grid grid)
             {
-                grid.Columns = cols;
-                grid.Rows = rows;
+                grid.Columns = XUiC_CustomWayPointIcons.Cols;
+                grid.Rows = XUiC_CustomWayPointIcons.Rows;
             }
+        }
+    }
+
+    [HarmonyPatch(typeof(XUiC_MapSubPopupList))]
+    [HarmonyPatch("ResetList")]
+    public class XUiC_MapSubPopupList_ResetList
+    {
+        static bool Prefix(XUiC_MapSubPopupList __instance)
+        {
+            return __instance.GetParentByType<XUiC_CustomWayPointIcons>() == null || __instance.Children.Count > 0;
         }
     }
 
@@ -46,6 +70,7 @@ public class WayPointIcons : IModApi
     {
         static void Postfix(XUiC_MapSubPopupEntry __instance)
         {
+            if (__instance.GetParentByType<XUiC_CustomWayPointIcons>() == null) return;
             int y = __instance.index % XUiC_CustomWayPointIcons.Rows;
             int x = __instance.index / XUiC_CustomWayPointIcons.Rows + 1;
             __instance.xui.GetWindow("mapAreaEnterWaypointName")

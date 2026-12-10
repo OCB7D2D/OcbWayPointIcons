@@ -5,10 +5,6 @@ public class XUiC_CustomWayPointIcons : XUiController
 
     public static string ID = "";
 
-    XUiC_MapSubPopupList list;
-    XUiV_Panel panel;
-    XUiV_Grid grid;
-
     private static int rows = 1;
     private static int cols = 1;
     private static int count = 0;
@@ -21,6 +17,12 @@ public class XUiC_CustomWayPointIcons : XUiController
     public static void SetIconCount(int count)
     {
         XUiC_CustomWayPointIcons.count = count;
+        if (count <= 0)
+        {
+            Log.Warning("[OcbWayPointIcons] Waypoint icon list is empty");
+            rows = cols = 1;
+            return;
+        }
         cols = (int)Mathf.Ceil(Mathf.Sqrt(.66f * count));
         rows = (int)Mathf.Ceil(count / (float)cols);
     }
@@ -28,9 +30,6 @@ public class XUiC_CustomWayPointIcons : XUiController
     public override void Init()
     {
         ID = WindowGroup.Id;
-        panel = GetChildById("content").ViewComponent as XUiV_Panel;
-        list = windowGroup.Controller.GetChildByType<XUiC_MapSubPopupList>();
-        grid = list.ViewComponent as XUiV_Grid;
         base.Init();
         IsDirty = true;
     }
