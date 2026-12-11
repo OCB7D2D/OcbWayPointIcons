@@ -13,19 +13,8 @@ public class WayPointIcons : IModApi
         harmony.PatchAll(Assembly.GetExecutingAssembly());
     }
 
-    [HarmonyPatch(typeof(XUiC_MapSubPopupEntry))]
-    [HarmonyPatch("SetSpriteName")]
-    public class XUiC_MapSubPopupEntry_SetSpriteName
-    {
-        static bool Prefix(ref string ___spriteName, string _s)
-        {
-            ___spriteName = _s;
-            return false;
-        }
-    }
-
     [HarmonyPatch(typeof(XUiC_MapSubPopupList))]
-    [HarmonyPatch("Init")]
+    [HarmonyPatch(nameof(XUiC_MapSubPopupList.Init))]
     public class XUiC_MapSubPopupList_Init
     {
         static void Postfix(XUiC_MapSubPopupList __instance)
@@ -36,7 +25,7 @@ public class WayPointIcons : IModApi
                 foreach (var child in entries[i].Parent.Children)
                 {
                     if (!child.ViewComponent.ID.EqualsCaseInsensitive("icon")) continue;
-                    entries[i].SetSpriteName(((XUiV_Sprite)child.ViewComponent).SpriteName);
+                    entries[i].spriteName = ((XUiV_Sprite)child.ViewComponent).SpriteName;
                 }
                 entries[i].SetIndex(i);
             }
@@ -52,13 +41,13 @@ public class WayPointIcons : IModApi
     }
 
     [HarmonyPatch(typeof(XUiC_MapSubPopupEntry))]
-    [HarmonyPatch("onPressed")]
+    [HarmonyPatch(nameof(XUiC_MapSubPopupEntry.onPressed))]
     public class XUiC_MapSubPopupEntry_onPressed
     {
-        static void Postfix(XUiC_MapSubPopupEntry __instance, int ___index)
+        static void Postfix(XUiC_MapSubPopupEntry __instance)
         {
-            int y = ___index % XUiC_CustomWayPointIcons.Rows;
-            int x = ___index / XUiC_CustomWayPointIcons.Rows + 1;
+            int y = __instance.index % XUiC_CustomWayPointIcons.Rows;
+            int x = __instance.index / XUiC_CustomWayPointIcons.Rows + 1;
             __instance.xui.GetWindow("mapAreaEnterWaypointName")
                 .Position = new Vector2i(x * 43, y * -43) +
                 __instance.xui.GetWindow("mapAreaChooseWaypoint").Position;
@@ -130,7 +119,7 @@ public class WayPointIcons : IModApi
     // By "abusing" the name we solve the persisting issue
     // This is the hook when way-points are loaded from disk
     [HarmonyPatch(typeof(PlayerDataFile))]
-    [HarmonyPatch("ToPlayer")]
+    [HarmonyPatch(nameof(PlayerDataFile.ToPlayer))]
     public class PlayerDataFile_ToPlayer
     {
 
@@ -202,7 +191,7 @@ public class WayPointIcons : IModApi
     // Cleanup added escape sequence for waypoint
     // TFP is probably going to fix this (hopefully)
     [HarmonyPatch(typeof(XUiC_MapWaypointList))]
-    [HarmonyPatch("UpdateWaypointsList")]
+    [HarmonyPatch(nameof(XUiC_MapWaypointList.UpdateWaypointsList))]
     public class XUiC_MapWaypointList_Update
     {
         static void Postfix(XUiC_MapWaypointList __instance)
