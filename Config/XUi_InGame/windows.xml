@@ -20,7 +20,7 @@
 				<sprite depth="8" name="backgroundMain" sprite="menu_empty3px" color="[black]"
 						width="{outerWidth}" height="{outerHeight}" type="sliced" fillcenter="false" />
 				<grid name="list" pos="3,-3" width="43" height="43" cell_width="43" cell_height="43"
-					  repeat_content="false" arrangement="vertical" controller="MapSubPopupList">
+						repeat_content="false" arrangement="vertical" controller="MapSubPopupList">
 					<!-- keep default icons for compatibility -->
 					<map_popup_sub_line icon="ui_game_symbol_map_cave"/>
 					<map_popup_sub_line icon="ui_game_symbol_map_cabin"/>
