@@ -1,0 +1,5 @@
+<configs>
+
+	<setattribute xpath="/templates/map_popup_sub_line/rect/sprite[@name='Icon']" name="sprite">${defined(icon) ? icon : 'ui_game_symbol_map_waypoint_set'}</setattribute>
+
+</configs>

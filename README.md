@@ -20,6 +20,10 @@ Only clone or download the repo if you know what you do!
 
 ## Changelog
 
+### Unreleased
+
+- Update for 7 Days to Die V3.4, which changes the game code this mod relies on
+
 ### Version 0.5.1
 
 - Update for 7D2D V2.3 (b9)
