@@ -5,26 +5,44 @@ public class XUiC_CustomWayPointIcons : XUiController
 
     public static string ID = "";
 
+    private const int CellSize = 43;
+
     private static int rows = 1;
     private static int cols = 1;
     private static int count = 0;
+
+    private static string rowsText = "1";
+    private static string colsText = "1";
+    private static string outerHeightText = "49";
+    private static string outerWidthText = "49";
+    private static string innerHeightText = "43";
+    private static string innerWidthText = "43";
 
     public static int Rows => rows;
     public static int Cols => cols;
 
     public static int Count => count;
 
-    public static void SetIconCount(int count)
+    public static void SetIconCount(int iconCount)
     {
-        XUiC_CustomWayPointIcons.count = count;
-        if (count <= 0)
+        count = iconCount;
+        if (iconCount <= 0)
         {
             Log.Warning("[OcbWayPointIcons] Waypoint icon list is empty");
             rows = cols = 1;
-            return;
         }
-        cols = (int)Mathf.Ceil(Mathf.Sqrt(.66f * count));
-        rows = (int)Mathf.Ceil(count / (float)cols);
+        else
+        {
+            cols = (int)Mathf.Ceil(Mathf.Sqrt(.66f * iconCount));
+            rows = (int)Mathf.Ceil(iconCount / (float)cols);
+        }
+
+        rowsText = rows.ToString();
+        colsText = cols.ToString();
+        outerHeightText = (rows * CellSize + 6).ToString();
+        outerWidthText = (cols * CellSize + 6).ToString();
+        innerHeightText = (rows * CellSize).ToString();
+        innerWidthText = (cols * CellSize).ToString();
     }
 
     public override void Init()
@@ -54,22 +72,22 @@ public class XUiC_CustomWayPointIcons : XUiController
         switch (bindingName)
         {
             case "rows":
-                value = rows.ToString();
+                value = rowsText;
                 return true;
             case "cols":
-                value = cols.ToString();
+                value = colsText;
                 return true;
             case "outerHeight":
-                value = (rows * 43 + 6).ToString();
+                value = outerHeightText;
                 return true;
             case "outerWidth":
-                value = (cols * 43 + 6).ToString();
+                value = outerWidthText;
                 return true;
             case "innerHeight":
-                value = (rows * 43).ToString(); ;
+                value = innerHeightText;
                 return true;
             case "innerWidth":
-                value = (cols * 43).ToString();
+                value = innerWidthText;
                 return true;
             case "cellHeight":
                 value = "43";
