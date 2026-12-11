@@ -268,9 +268,9 @@ public class WayPointIcons : IModApi
     [ThreadStatic]
     private static HashSet<NavObject> claimedWaypointMarkers;
 
-    private static Tuple<HashSet<NavObject>> BeginWaypointRegistration(EntityPlayer player, bool loading = false)
+    private static HashSet<NavObject> BeginWaypointRegistration(EntityPlayer player, bool loading = false)
     {
-        var previous = Tuple.Create(claimedWaypointMarkers);
+        var previous = claimedWaypointMarkers;
         claimedWaypointMarkers = null;
         if (player is EntityPlayerLocal)
         {
@@ -282,9 +282,9 @@ public class WayPointIcons : IModApi
         return previous;
     }
 
-    private static void EndWaypointRegistration(Tuple<HashSet<NavObject>> previous)
+    private static void EndWaypointRegistration(HashSet<NavObject> previous)
     {
-        if (previous != null) claimedWaypointMarkers = previous.Item1;
+        claimedWaypointMarkers = previous;
     }
 
     private static bool IsAvailableWaypointPosition(NavObject nav, Vector3 position)
@@ -331,28 +331,28 @@ public class WayPointIcons : IModApi
         }
 
         [HarmonyPriority(Priority.First)]
-        static void Prefix(XUiC_MapArea __instance, out Tuple<HashSet<NavObject>> __state)
+        static void Prefix(XUiC_MapArea __instance, out HashSet<NavObject> __state)
             => __state = BeginWaypointRegistration(__instance.xui.playerUI.entityPlayer);
 
-        static void Finalizer(Tuple<HashSet<NavObject>> __state) => EndWaypointRegistration(__state);
+        static void Finalizer(HashSet<NavObject> __state) => EndWaypointRegistration(__state);
     }
 
     [HarmonyPatch(typeof(EntityPlayer), "onNewPrefabEntered")]
     public class EntityPlayer_WaypointRegistration
     {
-        static void Prefix(EntityPlayer __instance, out Tuple<HashSet<NavObject>> __state)
+        static void Prefix(EntityPlayer __instance, out HashSet<NavObject> __state)
             => __state = BeginWaypointRegistration(__instance);
 
-        static void Finalizer(Tuple<HashSet<NavObject>> __state) => EndWaypointRegistration(__state);
+        static void Finalizer(HashSet<NavObject> __state) => EndWaypointRegistration(__state);
     }
 
     [HarmonyPatch(typeof(POIWaypoint), "TrySet")]
     public class POIWaypoint_WaypointRegistration
     {
-        static void Prefix(EntityPlayer player, out Tuple<HashSet<NavObject>> __state)
+        static void Prefix(EntityPlayer player, out HashSet<NavObject> __state)
             => __state = BeginWaypointRegistration(player);
 
-        static void Finalizer(Tuple<HashSet<NavObject>> __state) => EndWaypointRegistration(__state);
+        static void Finalizer(HashSet<NavObject> __state) => EndWaypointRegistration(__state);
     }
 
     //*************************************************************************
@@ -366,7 +366,7 @@ public class WayPointIcons : IModApi
     [HarmonyPatch(nameof(PlayerDataFile.ToPlayer))]
     public class PlayerDataFile_ToPlayer
     {
-        static void Prefix(EntityPlayer _player, out Tuple<HashSet<NavObject>> __state)
+        static void Prefix(EntityPlayer _player, out HashSet<NavObject> __state)
             => __state = BeginWaypointRegistration(_player, true);
 
         static void Postfix(EntityPlayer _player)
@@ -380,7 +380,7 @@ public class WayPointIcons : IModApi
             }
         }
 
-        static void Finalizer(Tuple<HashSet<NavObject>> __state) => EndWaypointRegistration(__state);
+        static void Finalizer(HashSet<NavObject> __state) => EndWaypointRegistration(__state);
     }
 
     // This is the hook when way-points are newly created
