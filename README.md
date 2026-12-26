@@ -39,6 +39,7 @@ Only clone or download the repo if you know what you do!
 - Fix the waypoint search keeping some entries that do not match the search
 - Prevent creating a second identical waypoint at the very same map position
 - Give waypoints that share the same position their own separate map markers
+- Fix the waypoint color picker selecting another color than the one clicked
 
 ### Version 0.5.1
 
