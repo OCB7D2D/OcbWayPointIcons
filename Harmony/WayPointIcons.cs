@@ -2,6 +2,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using System.Reflection.Emit;
@@ -134,51 +135,17 @@ public class WayPointIcons : IModApi
     }
 
     //*************************************************************************
-    // Helper functions to parse color hexlets
-    // Or which utils function did I miss? :)
+    // Helper functions for the color code in front of waypoint names
     //*************************************************************************
-
-    static private bool ParseHexlet(char low, out byte value)
-    {
-        switch (low)
-        {
-            case '0': value = 0; return true;
-            case '1': value = 1; return true;
-            case '2': value = 2; return true;
-            case '3': value = 3; return true;
-            case '4': value = 4; return true;
-            case '5': value = 5; return true;
-            case '6': value = 6; return true;
-            case '7': value = 7; return true;
-            case '8': value = 8; return true;
-            case '9': value = 9; return true;
-            case 'A': case 'a': value = 10; return true;
-            case 'B': case 'b': value = 11; return true;
-            case 'C': case 'c': value = 12; return true;
-            case 'D': case 'd': value = 13; return true;
-            case 'E': case 'e': value = 14; return true;
-            case 'F': case 'f': value = 15; return true;
-            default: value = 0; return false;
-        }
-    }
-
-    static private bool ParseHexByte(char hi, char low, out byte value)
-    {
-        value = 0;
-        if (!ParseHexlet(low, out byte l)) return false;
-        if (!ParseHexlet(hi, out byte h)) return false;
-        value = (byte)(l + h * 16);
-        return true;
-    }
 
     private static bool TryParseColor(string text, int offset, out Color32 color)
     {
         color = default(Color32);
         if (text == null || text.Length < offset + 8 || text[offset] != '[' || text[offset + 7] != ']') return false;
-        if (!ParseHexByte(text[offset + 1], text[offset + 2], out byte r) ||
-            !ParseHexByte(text[offset + 3], text[offset + 4], out byte g) ||
-            !ParseHexByte(text[offset + 5], text[offset + 6], out byte b)) return false;
-        color = new Color32(r, g, b, 255);
+        // AllowHexSpecifier alone accepts neither whitespace nor a sign
+        if (!int.TryParse(text.Substring(offset + 1, 6), NumberStyles.AllowHexSpecifier,
+            CultureInfo.InvariantCulture, out int rgb)) return false;
+        color = new Color32((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb, 255);
         return true;
     }
 
