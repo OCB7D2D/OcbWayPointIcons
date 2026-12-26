@@ -649,8 +649,12 @@ public class WayPointIcons : IModApi
     {
         static void Postfix(XUiC_ColorPicker __instance)
         {
-            if (IsWaypointColorPicker(__instance))
-                __instance.SelectedColor = Color.white;
+            if (!IsWaypointColorPicker(__instance)) return;
+            __instance.SelectedColor = Color.white;
+            // The icon chooser is below the picker and must not show through it
+            foreach (var id in new[] { "selectedColor", "selectedColorSVPointer", "svPicker", "hPicker" })
+                if (__instance.GetChildById(id)?.ViewComponent is XUiV_ImageBased view)
+                    view.GlobalOpacityModifier = 0f;
         }
     }
 

@@ -41,6 +41,7 @@ Only clone or download the repo if you know what you do!
 - Give waypoints that share the same position their own separate map markers
 - Fix the waypoint color picker selecting another color than the one clicked
 - Release the old textures while dragging on the waypoint color hue bar
+- Draw the waypoint color picker opaque, so the icons behind stay hidden
 
 ### Version 0.5.1
 
