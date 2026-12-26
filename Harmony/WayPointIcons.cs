@@ -700,7 +700,10 @@ public class WayPointIcons : IModApi
             if (!IsWaypointColorPicker(__instance)) return true;
             // Hue runs from 0 at the bottom to 360 at the top
             __instance.hue = (1f - GetMouseFraction(__instance.hPicker).y) * 360f;
+            var previous = __instance.svPicker.Texture;
             __instance.setupSaturationVibranceTexture();
+            // Every call creates a new texture; keep the old one until the view was updated
+            if (previous != null) UnityEngine.Object.Destroy(previous, 1f);
             __instance.isLocalDirty = true;
             __result = Enumerable.Empty<object>().GetEnumerator();
             return false;
